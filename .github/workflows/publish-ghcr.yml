@@ -75,7 +75,9 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |
+            ghcr.io/modem7/crowdsec-traefik-troubleshooter:latest
             ghcr.io/modem7/crowdsec-troubleshooter:latest
+            ghcr.io/modem7/crowdsec-traefik-troubleshooter:${{ env.SHA }}
             ghcr.io/modem7/crowdsec-troubleshooter:${{ env.SHA }}
           no-cache: ${{ inputs.no_cache == true }}
           pull: ${{ inputs.no_cache == true }}
@@ -90,15 +92,15 @@ jobs:
 
       - name: Verify multi-arch manifest actually contains both platforms
         run: |
-          docker buildx imagetools inspect ghcr.io/modem7/crowdsec-troubleshooter:latest | tee /tmp/manifest.txt
+          docker buildx imagetools inspect ghcr.io/modem7/crowdsec-traefik-troubleshooter:latest | tee /tmp/manifest.txt
           grep -q "linux/amd64" /tmp/manifest.txt || { echo "::error::amd64 missing from published manifest"; exit 1; }
           grep -q "linux/arm64" /tmp/manifest.txt || { echo "::error::arm64 missing from published manifest"; exit 1; }
 
       - name: Pull the just-published image fresh and verify it runs
         run: |
-          docker pull ghcr.io/modem7/crowdsec-troubleshooter:${{ env.SHA }}
+          docker pull ghcr.io/modem7/crowdsec-traefik-troubleshooter:${{ env.SHA }}
           set +e
-          output=$(docker run --rm ghcr.io/modem7/crowdsec-troubleshooter:${{ env.SHA }} 2>&1)
+          output=$(docker run --rm ghcr.io/modem7/crowdsec-traefik-troubleshooter:${{ env.SHA }} 2>&1)
           code=$?
           set -e
           echo "$output"

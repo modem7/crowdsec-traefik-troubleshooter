@@ -25,7 +25,7 @@
 
 set -uo pipefail
 
-IMAGE_NAME="${WIZARD_IMAGE:-modem7/crowdsec-troubleshooter}"
+IMAGE_NAME="${WIZARD_IMAGE:-modem7/crowdsec-traefik-troubleshooter}"
 CREDS_FILE="./.crowdsec-troubleshooter.env"
 COMPOSE_FILE=""
 ACTION=""

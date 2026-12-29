@@ -50,7 +50,7 @@ setup() {
   run bash "$CHECK"
   stop_mock_lapi 8209
   [[ "$output" == *"older commit"* ]]
-  [[ "$output" == *"docker pull modem7/crowdsec-troubleshooter:latest"* ]]
+  [[ "$output" == *"docker pull modem7/crowdsec-traefik-troubleshooter:latest"* ]]
 }
 
 @test "reports OK (not stale) when the built commit is behind but nothing image-relevant changed" {
