@@ -36,16 +36,18 @@ cleanup() {
   compose down -v >/dev/null 2>&1
   exit "$code"
 }
-trap cleanup EXIT
+trap cleanup EXIT SIGTERM SIGINT
 
 if [[ "$https" == true ]]; then
   # No certificate can be issued here, so Traefik serves its default one.
-  url=(-k --resolve whoami.localhost:443:127.0.0.1 https://whoami.localhost)
+  opts=(-k --resolve whoami.localhost:443:127.0.0.1)
+  base=https://whoami.localhost
 else
-  url=(-H 'Host: whoami.localhost' http://127.0.0.1)
+  opts=(-H 'Host: whoami.localhost')
+  base=http://127.0.0.1
 fi
 
-status() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${url[@]}${1:-/}"; }
+status() { curl -s -o /dev/null -w '%{http_code}' --max-time 5 "${opts[@]}" "$base${1:-/}"; }
 
 wait_status() { # code path
   local got=""
@@ -64,7 +66,7 @@ compose up -d --wait --wait-timeout 300 || fail "the stack did not start"
 wait_status 200 || fail "whoami does not answer"
 echo "ok - whoami answers"
 
-ip="$(curl -s --max-time 5 "${url[@]}/" | sed -n 's/^X-Real-Ip: //p' | tr -d '\r')"
+ip="$(curl -s --max-time 5 "${opts[@]}" "$base/" | sed -n 's/^X-Real-Ip: //p' | tr -d '\r')"
 [[ -n "$ip" ]] || fail "no client address in the answer"
 
 compose exec -T crowdsec cscli decisions add --ip "$ip" --duration 10m || fail "could not add the ban"
