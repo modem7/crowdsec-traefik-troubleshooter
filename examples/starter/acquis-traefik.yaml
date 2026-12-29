@@ -1,3 +1,5 @@
+# Traefik creates the log after CrowdSec has started: watch the folder for it.
+force_inotify: true
 filenames:
   - /var/log/traefik/access.log
 labels:
