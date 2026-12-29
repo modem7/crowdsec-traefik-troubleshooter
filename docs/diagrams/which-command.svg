@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 484" width="860" height="484" role="img" aria-labelledby="t d">
+<title id="t">Which command do I run?</title>
+<desc id="d">Seven questions, each with the command that answers it and what that command needs.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bcc2ca"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff9296"/></marker></defs>
+<rect width="860" height="484" rx="8" fill="#2a2e33"/>
+<text x="32" y="44" fill="#ffffff" font-size="22" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Which command do I run?</text>
+<rect x="32" y="56" width="56" height="4" rx="2" fill="#c8102e"/>
+<text x="32" y="92" fill="#bcc2ca" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">YOUR QUESTION</text>
+<text x="356" y="92" fill="#bcc2ca" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">COMMAND</text>
+<text x="668" y="92" fill="#bcc2ca" font-size="11" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">NEEDS</text>
+<rect x="32" y="104" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="129" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Is my setup healthy?</text>
+<path d="M312,124 L354,124" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="104" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="129" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">(no command)</text>
+<text x="668" y="129" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">LAPI URL</text>
+<rect x="32" y="156" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="181" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Why is this IP blocked?</text>
+<path d="M312,176 L354,176" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="156" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="181" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">check-ip &lt;ip&gt;</text>
+<text x="668" y="181" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">LAPI URL + bouncer key</text>
+<rect x="32" y="208" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="233" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Why is Traefik not serving this?</text>
+<path d="M312,228 L354,228" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="208" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="233" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">traefik [host]</text>
+<text x="668" y="233" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Traefik API URL</text>
+<rect x="32" y="260" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="285" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Is my firewall&#x27;s blocklist right?</text>
+<path d="M312,280 L354,280" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="260" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="285" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">blocklist-check &lt;url&gt;</text>
+<text x="668" y="285" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">the list URL</text>
+<rect x="32" y="312" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="337" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Does a ban really block?</text>
+<path d="M312,332 L354,332" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="312" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="337" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">live-test --target-url &lt;url&gt;</text>
+<text x="668" y="337" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">LAPI URL + machine login</text>
+<rect x="32" y="364" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="389" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Is AppSec inspecting requests?</text>
+<path d="M312,384 L354,384" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="364" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="389" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">appsec-test --target-url &lt;url&gt;</text>
+<text x="668" y="389" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">LAPI URL + machine login</text>
+<rect x="32" y="416" width="280" height="40" rx="6" fill="#343940" stroke="#6b737e"/>
+<text x="46" y="441" fill="#e4e7eb" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">Is this a known bug?</text>
+<path d="M312,436 L354,436" fill="none" stroke="#ff9296" stroke-width="1.5" marker-end="url(#a2)"/>
+<rect x="356" y="416" width="290" height="40" rx="6" fill="#3e444c" stroke="#6b737e"/>
+<text x="370" y="441" fill="#ffffff" font-size="13" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" text-anchor="start">issues search &lt;term&gt;</text>
+<text x="668" y="441" fill="#bcc2ca" font-size="13" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" text-anchor="start">nothing</text>
+</svg>

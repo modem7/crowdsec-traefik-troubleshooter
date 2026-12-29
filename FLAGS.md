@@ -13,7 +13,7 @@ comment and `DESIGN.md` for why.
 
 If you'd rather not track any of this by hand, [`wizard.sh`](./wizard.sh)
 prompts for whatever a given action actually needs and remembers your
-answers — see the Quick start section of the README. This file is the
+answers — see "Guided setup" in the README. This file is the
 reference for the manual `docker run` route, and for wizard.sh's own flags.
 
 ## Quick reference
@@ -98,8 +98,7 @@ docker run --rm modem7/crowdsec-traefik-troubleshooter issues <id>
 No flags, no env vars, no `CROWDSEC_LAPI_URL` — the only action in this tool
 that needs literally nothing set. Browses `lib/known_issues.sh`, a curated
 knowledge base of common CrowdSec/CrowdSec+Traefik problems baked into the
-image at build time, not fetched at runtime. See the README's "Known-issues
-reference" section for the full explanation.
+image at build time, not fetched at runtime. See [the known-issues list](./docs/known-issues.md).
 
 ## Tier 0 — nothing but `CROWDSEC_LAPI_URL`
 
@@ -295,7 +294,7 @@ Rarely needed — mostly for forks, CI, or working around something specific.
 ## `wizard.sh` flags
 
 Host-side only (Linux, runs on the Docker host, not inside the container —
-see the README's Quick start for why). Full usage: `./wizard.sh --help`.
+see the README's "Guided setup" section for why). Full usage: `./wizard.sh --help`.
 
 | Flag / env var | Purpose |
 |---|---|

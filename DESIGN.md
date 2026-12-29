@@ -174,10 +174,13 @@ read from a real TLS connection, since the API does not list what is served.
 
 ## Why no daemon mode
 
-See README. Short version: the only real argument for one (continuous
-monitoring) is already served by a scheduled one-shot run, and a daemon
-means a machine credential sitting live indefinitely, which undoes the
-credential-hygiene design of everything else in this tool.
+Considered and deliberately rejected. The only real argument for one is
+continuous monitoring, and that's just "run tier 0 on a schedule" — a cron
+entry or a scheduler calling `docker run --rm`, piped into Healthchecks.io
+or polled by Uptime Kuma, gets the same outcome with none of the downside.
+A daemon means a machine credential (create/delete real bans) sitting live
+in a running process indefinitely — the one architecture choice that would
+undo the whole credential-hygiene design of this tool for no functional gain.
 
 ## Why wizard.sh runs on the host, not inside the container
 

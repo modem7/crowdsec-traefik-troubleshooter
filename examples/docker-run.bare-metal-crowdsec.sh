@@ -5,8 +5,8 @@
 # This tool always runs as a container itself (docker run --rm ...) — that
 # doesn't change here. What changes is which host paths get bind-mounted
 # for tier 3, since a package install uses real filesystem paths instead of
-# a docker-compose volume layout. See README.md's "Bare-metal / non-Docker
-# CrowdSec installs" section for the full explanation and the reasoning
+# a docker-compose volume layout. See
+# docs/bare-metal.md for the full explanation and the reasoning
 # behind each path below — verified against CrowdSec's actual default
 # config.yaml and the firewall bouncer's own packaged config, not assumed.
 #
@@ -16,8 +16,8 @@
 # bouncer at all, or may have customized common.log_dir away from the
 # /var/log/ default).
 #
-# wizard.sh works here too and is the easier route day-to-day — see the
-# README's dual bare-metal/Dockerized note if you also run a *separate*
+# wizard.sh works here too and is the easier route day-to-day — see
+# docs/bare-metal.md if you also run a *separate*
 # Dockerized CrowdSec instance (e.g. one dedicated to Traefik): wizard.sh's
 # compose auto-detection will always find that one, not this bare-metal
 # one, since there's no container to detect for a bare-metal install —
