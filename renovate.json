@@ -1,11 +1,35 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>modem7/renovate-config"],
+  "extends": [
+    "github>modem7/renovate-config"
+  ],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/tests/**",
+    "**/test/**",
+    "**/__fixtures__/**"
+  ],
   "packageRules": [
     {
-      "description": "Don't touch example compose files — they're illustrative (showing a simple :latest pattern for people to copy), not something this repo actually deploys itself",
-      "matchFileNames": ["examples/**"],
+      "description": "The top-level examples show a simple :latest pattern to copy. examples/starter is pinned and CI-tested, so it is updated.",
+      "matchFileNames": [
+        "examples/*"
+      ],
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Traefik plugin version in the starter",
+      "managerFilePatterns": [
+        "/^examples/starter/compose\\.yml$/"
+      ],
+      "matchStrings": [
+        "TRAEFIK_EXPERIMENTAL_PLUGINS_BOUNCER_VERSION: (?<currentValue>v\\S+)"
+      ],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "maxlerebourg/crowdsec-bouncer-traefik-plugin"
     }
   ]
 }

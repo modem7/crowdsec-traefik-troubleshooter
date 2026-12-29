@@ -1,0 +1,5 @@
+# Takes the bouncer off the entrypoint, to show that the test then fails.
+services:
+  traefik:
+    environment:
+      TRAEFIK_ENTRYPOINTS_WEB_HTTP_MIDDLEWARES: ""
