@@ -3,6 +3,8 @@
 > Formerly `crowdsec-troubleshooter`. The old image names still get every update.
 > Images built before the rename can no longer tell you they are out of date: pull again.
 
+New to CrowdSec with Traefik? Start with the [starter stack](examples/starter/README.md).
+
 [![CI](https://github.com/modem7/crowdsec-traefik-troubleshooter/actions/workflows/ci.yml/badge.svg)](https://github.com/modem7/crowdsec-traefik-troubleshooter/actions/workflows/ci.yml)
 [![status-badge](https://woodpecker.modem7.com/api/badges/3/status.svg)](https://woodpecker.modem7.com/repos/3)
 [![Last Commit](https://img.shields.io/github/last-commit/modem7/crowdsec-traefik-troubleshooter)](https://github.com/modem7/crowdsec-traefik-troubleshooter/commits/master)

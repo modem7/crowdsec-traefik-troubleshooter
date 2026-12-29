@@ -1,0 +1,12 @@
+# Traefik's API, for the troubleshooter. Off by default: every container on
+# the starter's networks can read it, including apps you add. Not published.
+
+services:
+  traefik:
+    environment:
+      TRAEFIK_ENTRYPOINTS_INTERNAL_ADDRESS: ":8080"
+      TRAEFIK_API: "true"
+    labels:
+      traefik.http.routers.api.rule: PathPrefix(`/`)
+      traefik.http.routers.api.entrypoints: internal
+      traefik.http.routers.api.service: api@internal

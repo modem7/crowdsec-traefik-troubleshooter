@@ -1,0 +1,14 @@
+# CrowdSec AppSec (web application firewall): requests are inspected, not
+# only the client address.
+
+services:
+  crowdsec:
+    environment:
+      COLLECTIONS: crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+    volumes:
+      - ./acquis-appsec.yaml:/etc/crowdsec/acquis.d/appsec.yaml:ro
+
+  traefik:
+    labels:
+      traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecappsecenabled: "true"
+      traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecappsechost: crowdsec:7422

@@ -1,0 +1,112 @@
+# CrowdSec + Traefik starter. See README.md in this folder.
+# Every request on the web entrypoint goes through the CrowdSec bouncer.
+
+name: crowdsec-starter
+
+services:
+  socket-proxy:
+    image: lscr.io/linuxserver/socket-proxy:3.4.11
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    read_only: true
+    tmpfs:
+      - /run
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - socket
+
+  traefik:
+    image: traefik:v3.8.3
+    restart: unless-stopped
+    depends_on:
+      crowdsec:
+        condition: service_healthy
+      socket-proxy:
+        condition: service_started
+    # Static configuration as environment variables, so that the override
+    # files can add to it.
+    environment:
+      TRAEFIK_PROVIDERS_DOCKER_ENDPOINT: tcp://socket-proxy:2375
+      TRAEFIK_PROVIDERS_DOCKER_EXPOSEDBYDEFAULT: "false"
+      TRAEFIK_PROVIDERS_DOCKER_NETWORK: crowdsec-starter-proxy
+      TRAEFIK_ENTRYPOINTS_WEB_ADDRESS: ":80"
+      TRAEFIK_ENTRYPOINTS_WEB_HTTP_MIDDLEWARES: crowdsec@docker
+      TRAEFIK_ACCESSLOG_FILEPATH: /var/log/traefik/access.log
+      TRAEFIK_EXPERIMENTAL_PLUGINS_BOUNCER_MODULENAME: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
+      TRAEFIK_EXPERIMENTAL_PLUGINS_BOUNCER_VERSION: v1.8.5
+    labels:
+      traefik.enable: "true"
+      traefik.http.middlewares.crowdsec.plugin.bouncer.enabled: "true"
+      traefik.http.middlewares.crowdsec.plugin.bouncer.crowdsecmode: stream
+      traefik.http.middlewares.crowdsec.plugin.bouncer.updateintervalseconds: "${BOUNCER_UPDATE_SECONDS:-15}"
+      traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapihost: crowdsec:8080
+      # A file, not the key itself: Traefik's API shows middleware settings.
+      traefik.http.middlewares.crowdsec.plugin.bouncer.crowdseclapikeyfile: /run/secrets/bouncer_key
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    secrets:
+      - bouncer_key
+    volumes:
+      - traefik-logs:/var/log/traefik
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+      - socket
+      - crowdsec
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3
+    restart: unless-stopped
+    environment:
+      COLLECTIONS: crowdsecurity/traefik
+      BOUNCER_KEY_traefik: ${BOUNCER_KEY:?set BOUNCER_KEY in .env, see README.md}
+      DISABLE_ONLINE_API: "${DISABLE_ONLINE_API:-false}"
+    volumes:
+      - ./acquis-traefik.yaml:/etc/crowdsec/acquis.d/traefik.yaml:ro
+      - crowdsec-config:/etc/crowdsec
+      - crowdsec-data:/var/lib/crowdsec/data
+      - traefik-logs:/var/log/traefik:ro
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - crowdsec
+
+  whoami:
+    image: traefik/whoami:v1.12.0
+    restart: unless-stopped
+    labels:
+      traefik.enable: "true"
+      traefik.http.routers.whoami.rule: Host(`${WHOAMI_HOST:-whoami.localhost}`)
+      traefik.http.routers.whoami.entrypoints: web
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+
+secrets:
+  bouncer_key:
+    environment: BOUNCER_KEY
+
+networks:
+  proxy:
+    name: crowdsec-starter-proxy
+  crowdsec:
+    name: crowdsec-starter-crowdsec
+  socket:
+    internal: true
+
+volumes:
+  traefik-logs:
+  crowdsec-config:
+  crowdsec-data:
