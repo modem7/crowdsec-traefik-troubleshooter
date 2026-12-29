@@ -40,7 +40,7 @@ docker run --rm \
   -v /var/log/crowdsec.log:/mnt/crowdsec/crowdsec.log:ro \
   -v /etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml:/mnt/bouncer/firewall-bouncer.yaml:ro \
   -v /var/log/crowdsec-firewall-bouncer.log:/mnt/bouncer/firewall-bouncer.log:ro \
-  modem7/crowdsec-troubleshooter --tier 3
+  modem7/crowdsec-traefik-troubleshooter --tier 3
 
 # No docker-compose.yml mount here on purpose — check_compose_hardening.sh
 # doesn't apply to a pure bare-metal install (nothing to audit) and simply

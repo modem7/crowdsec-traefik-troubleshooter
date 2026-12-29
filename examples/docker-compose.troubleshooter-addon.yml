@@ -7,7 +7,7 @@
 
 services:
   crowdsec-troubleshooter:
-    image: modem7/crowdsec-troubleshooter:latest
+    image: modem7/crowdsec-traefik-troubleshooter:latest
     environment:
       CROWDSEC_LAPI_URL: http://crowdsec:8080
       # Runs tier0 checks with just the line above: LAPI liveness,

@@ -1,10 +1,13 @@
-# crowdsec-troubleshooter
+# crowdsec-traefik-troubleshooter
 
-[![CI](https://github.com/modem7/crowdsec-troubleshooter/actions/workflows/ci.yml/badge.svg)](https://github.com/modem7/crowdsec-troubleshooter/actions/workflows/ci.yml)
+> Formerly `crowdsec-troubleshooter`. The old image names still get every update.
+> Images built before the rename can no longer tell you they are out of date: pull again.
+
+[![CI](https://github.com/modem7/crowdsec-traefik-troubleshooter/actions/workflows/ci.yml/badge.svg)](https://github.com/modem7/crowdsec-traefik-troubleshooter/actions/workflows/ci.yml)
 [![status-badge](https://woodpecker.modem7.com/api/badges/3/status.svg)](https://woodpecker.modem7.com/repos/3)
-[![Last Commit](https://img.shields.io/github/last-commit/modem7/crowdsec-troubleshooter)](https://github.com/modem7/crowdsec-troubleshooter/commits/master)
-[![Docker Pulls](https://img.shields.io/docker/pulls/modem7/crowdsec-troubleshooter)](https://hub.docker.com/r/modem7/crowdsec-troubleshooter)
-[![Docker Image Size](https://img.shields.io/docker/image-size/modem7/crowdsec-troubleshooter)](https://hub.docker.com/r/modem7/crowdsec-troubleshooter)
+[![Last Commit](https://img.shields.io/github/last-commit/modem7/crowdsec-traefik-troubleshooter)](https://github.com/modem7/crowdsec-traefik-troubleshooter/commits/master)
+[![Docker Pulls](https://img.shields.io/docker/pulls/modem7/crowdsec-traefik-troubleshooter)](https://hub.docker.com/r/modem7/crowdsec-traefik-troubleshooter)
+[![Docker Image Size](https://img.shields.io/docker/image-size/modem7/crowdsec-traefik-troubleshooter)](https://hub.docker.com/r/modem7/crowdsec-traefik-troubleshooter)
 
 A small, unprivileged, run-once Docker tool for diagnosing CrowdSec + Traefik
 setups — a wellness check, an IP block checker, and (optionally) a live
@@ -25,7 +28,7 @@ diagnostic. This tool is built around that.
 ## Quick start
 
 ```bash
-docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 modem7/crowdsec-troubleshooter
+docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 modem7/crowdsec-traefik-troubleshooter
 ```
 
 That alone runs the tier-0 checks — LAPI liveness, log-parsing activity,
@@ -38,14 +41,14 @@ check needs, why, and how to add (or remove) it.
 ```bash
 # Check a specific IP's ban status and reason
 docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
-  modem7/crowdsec-troubleshooter check-ip 198.51.100.23
+  modem7/crowdsec-traefik-troubleshooter check-ip 198.51.100.23
 
 # Several IPs, as JSON for a script (exit 3 if any is banned)
 docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
-  modem7/crowdsec-troubleshooter check-ip --json 198.51.100.23 2001:db8::1
+  modem7/crowdsec-traefik-troubleshooter check-ip --json 198.51.100.23 2001:db8::1
 
 # Check the blocklist your firewall reads (a key adds a comparison with CrowdSec)
-docker run --rm modem7/crowdsec-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
+docker run --rm modem7/crowdsec-traefik-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
 
 # Prove blocking actually works end-to-end (adds/removes a real test ban)
 # CROWDSEC_MACHINE_CREDENTIALS_FILE is read from inside the container, so the
@@ -54,14 +57,14 @@ docker run --rm modem7/crowdsec-troubleshooter blocklist-check http://blocklist-
 docker run --rm -e CROWDSEC_LAPI_URL=... \
   -e CROWDSEC_MACHINE_CREDENTIALS_FILE=/creds/machine.json \
   -v /path/on/host/machine.json:/creds/machine.json:ro \
-  modem7/crowdsec-troubleshooter live-test --target-url https://your-service.example.com
+  modem7/crowdsec-traefik-troubleshooter live-test --target-url https://your-service.example.com
 
 # If AppSec/WAF is in front of the target, prove it's actually inspecting
 # requests (same machine credential as live-test above)
 docker run --rm -e CROWDSEC_LAPI_URL=... \
   -e CROWDSEC_MACHINE_CREDENTIALS_FILE=/creds/machine.json \
   -v /path/on/host/machine.json:/creds/machine.json:ro \
-  modem7/crowdsec-troubleshooter appsec-test --target-url https://your-service.example.com
+  modem7/crowdsec-traefik-troubleshooter appsec-test --target-url https://your-service.example.com
 ```
 
 ### Known-issues reference: `issues`
@@ -77,9 +80,9 @@ the output are plain text, meant to be read or copy-pasted to a machine
 that does have internet access — the tool itself never dereferences them:
 
 ```bash
-docker run --rm modem7/crowdsec-troubleshooter issues                    # list all entries
-docker run --rm modem7/crowdsec-troubleshooter issues search bridge      # search title/symptom/fix text
-docker run --rm modem7/crowdsec-troubleshooter issues traefik-plugin-tls-mtls-confusion  # full detail + link
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues                    # list all entries
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues search bridge      # search title/symptom/fix text
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues traefik-plugin-tls-mtls-confusion  # full detail + link
 ```
 
 Where a check's own finding matches a KB entry, the check prints that entry's
@@ -142,7 +145,7 @@ launches the real `docker run` for you.
 No clone needed — run it straight from the repo:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/modem7/crowdsec-troubleshooter/master/wizard.sh | bash -s -- wellness
+curl -fsSL https://raw.githubusercontent.com/modem7/crowdsec-traefik-troubleshooter/master/wizard.sh | bash -s -- wellness
 ```
 
 `-s --` matters: without it, `bash` tries to open a file literally named
@@ -276,8 +279,8 @@ undo the whole credential-hygiene design of this tool for no functional gain.
 Published to both registries on every successful build — pick whichever fits your setup:
 
 ```bash
-docker pull modem7/crowdsec-troubleshooter:latest        # Docker Hub — via Woodpecker
-docker pull ghcr.io/modem7/crowdsec-troubleshooter:latest # GHCR — via GitHub Actions
+docker pull modem7/crowdsec-traefik-troubleshooter:latest        # Docker Hub — via Woodpecker
+docker pull ghcr.io/modem7/crowdsec-traefik-troubleshooter:latest # GHCR — via GitHub Actions
 ```
 
 Docker Hub builds on every push to `master` that touches the image's actual

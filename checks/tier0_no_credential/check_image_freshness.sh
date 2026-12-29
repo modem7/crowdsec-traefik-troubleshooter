@@ -28,7 +28,7 @@ set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../../lib/common.sh"
 require_jq
 
-REPO="${IMAGE_FRESHNESS_REPO:-modem7/crowdsec-troubleshooter}"
+REPO="${IMAGE_FRESHNESS_REPO:-modem7/crowdsec-traefik-troubleshooter}"
 BUILT_SHA="${IMAGE_GIT_SHA:-unknown}"
 GITHUB_API_BASE="${GITHUB_API_BASE:-https://api.github.com}"
 
@@ -65,7 +65,7 @@ compare_response="$(http_get "${GITHUB_API_BASE}/repos/${REPO}/compare/${BUILT_S
 if [[ -z "$compare_response" ]]; then
   warn "This image was built from an older commit (${BUILT_SHA:0:7}) — latest on master is ${latest_sha:0:7}"
   info "Couldn't reach GitHub to check whether that actually changes the image itself — assuming it might."
-  info "Pull the newest image: docker pull modem7/crowdsec-troubleshooter:latest"
+  info "Pull the newest image: docker pull modem7/crowdsec-traefik-troubleshooter:latest"
   exit 0
 fi
 
@@ -77,7 +77,7 @@ if [[ -z "$changed_relevant" ]]; then
   ok "Running an older commit (${BUILT_SHA:0:7}) than master's tip (${latest_sha:0:7}), but nothing since then actually changes the image — nothing to pull"
 else
   warn "This image was built from an older commit (${BUILT_SHA:0:7}) — latest on master is ${latest_sha:0:7}"
-  info "Pull the newest image: docker pull modem7/crowdsec-troubleshooter:latest
+  info "Pull the newest image: docker pull modem7/crowdsec-traefik-troubleshooter:latest
 If you just saw a new push go out, this can also mean CI is still building it — wait a few minutes and re-pull."
 fi
 exit 0

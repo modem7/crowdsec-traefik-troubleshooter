@@ -27,7 +27,11 @@ steps:
     image: woodpeckerci/plugin-docker-buildx
     privileged: true
     settings:
-      repo: ${CI_REPO}
+      # Both names: the repo was renamed from crowdsec-troubleshooter, and
+      # people who pull the old image name keep getting updates.
+      repo:
+        - modem7/crowdsec-traefik-troubleshooter
+        - modem7/crowdsec-troubleshooter
       dockerfile: Dockerfile
       purge: true
       compress: true
@@ -38,7 +42,7 @@ steps:
         # GitHub's latest master commit, instead of guessing.
         GIT_SHA: ${CI_COMMIT_SHA}
       cache_from:
-        - type=registry\,ref=${CI_REPO}:latest
+        - type=registry\,ref=modem7/crowdsec-traefik-troubleshooter:latest
       platforms: linux/amd64,linux/arm64/v8
       username:
         from_secret: docker_username
@@ -57,7 +61,22 @@ steps:
         from_secret: docker_password
       PUSHRM_FILE: README.md
       PUSHRM_SHORT: "Unprivileged, run-once Docker tool for diagnosing CrowdSec + Traefik setups"
-      PUSHRM_TARGET: ${CI_REPO}
+      PUSHRM_TARGET: modem7/crowdsec-traefik-troubleshooter
+    when:
+      - status: [success]
+
+  - name: pushrm-dockerhub-old-name
+    image: chko/docker-pushrm
+    depends_on:
+      - build-and-push
+    environment:
+      DOCKER_USER:
+        from_secret: docker_username
+      DOCKER_PASS:
+        from_secret: docker_password
+      PUSHRM_FILE: README.md
+      PUSHRM_SHORT: "Unprivileged, run-once Docker tool for diagnosing CrowdSec + Traefik setups"
+      PUSHRM_TARGET: modem7/crowdsec-troubleshooter
     when:
       - status: [success]
 

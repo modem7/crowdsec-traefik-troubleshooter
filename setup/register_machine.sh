@@ -53,7 +53,7 @@ a bare -e can't reach a file that only exists on the host:
       -e CROWDSEC_LAPI_URL=... \\
       -e CROWDSEC_MACHINE_CREDENTIALS_FILE=/creds/machine.json \\
       -v /path/on/host/machine.json:/creds/machine.json:ro \\
-      modem7/crowdsec-troubleshooter live-test --target-url https://your-service.example.com
+      modem7/crowdsec-traefik-troubleshooter live-test --target-url https://your-service.example.com
 
 To undo this later, run:
 

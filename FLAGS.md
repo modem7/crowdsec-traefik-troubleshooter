@@ -38,13 +38,13 @@ reference for the manual `docker run` route, and for wizard.sh's own flags.
 
 ```bash
 # URL only: it answers, and every line is an address or range
-docker run --rm modem7/crowdsec-troubleshooter \
+docker run --rm modem7/crowdsec-traefik-troubleshooter \
   blocklist-check http://blocklist-mirror:41412/security/blocklist
 
 # With a read-only bouncer key: also compare it with what CrowdSec has banned
 docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 -e CROWDSEC_LAPI_KEY=... \
   -e CROWDSEC_BLOCKLIST_ORIGINS=crowdsec,cscli \
-  modem7/crowdsec-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
+  modem7/crowdsec-traefik-troubleshooter blocklist-check http://blocklist-mirror:41412/security/blocklist
 ```
 
 - **List format:** plain text, one address or range per line. Blank lines and
@@ -70,9 +70,9 @@ docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 -e CROWDSEC_LAPI_KEY=.
 ## `issues` — offline known-issues reference
 
 ```bash
-docker run --rm modem7/crowdsec-troubleshooter issues
-docker run --rm modem7/crowdsec-troubleshooter issues search bridge
-docker run --rm modem7/crowdsec-troubleshooter issues <id>
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues search bridge
+docker run --rm modem7/crowdsec-traefik-troubleshooter issues <id>
 ```
 
 No flags, no env vars, no `CROWDSEC_LAPI_URL` — the only action in this tool
@@ -84,7 +84,7 @@ reference" section for the full explanation.
 ## Tier 0 — nothing but `CROWDSEC_LAPI_URL`
 
 ```bash
-docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 modem7/crowdsec-troubleshooter
+docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 modem7/crowdsec-traefik-troubleshooter
 ```
 
 - **`CROWDSEC_LAPI_URL`** *(required)* — LAPI's address. Use the
@@ -135,12 +135,12 @@ docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 modem7/crowdsec-troubl
 
 ```bash
 docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
-  modem7/crowdsec-troubleshooter check-ip 198.51.100.23
+  modem7/crowdsec-traefik-troubleshooter check-ip 198.51.100.23
 ```
 
 - **`CROWDSEC_LAPI_KEY`** — a bouncer API key, read-only by construction
   (bouncer keys can only read decisions, never create/delete them). Get one
-  with `docker run --rm modem7/crowdsec-troubleshooter setup
+  with `docker run --rm modem7/crowdsec-traefik-troubleshooter setup
   add_readonly_bouncer` — it prints the one `cscli bouncers add` command to
   run on your CrowdSec server (this can't be done over the network; bouncer
   registration is a database operation, not an LAPI HTTP endpoint) and the
@@ -202,7 +202,7 @@ docker run --rm -e CROWDSEC_LAPI_URL=... -e CROWDSEC_LAPI_KEY=... \
 docker run --rm -e CROWDSEC_LAPI_URL=... \
   -e CROWDSEC_MACHINE_CREDENTIALS_FILE=/creds/machine.json \
   -v /path/on/host/machine.json:/creds/machine.json:ro \
-  modem7/crowdsec-troubleshooter live-test --target-url https://your-service.example.com
+  modem7/crowdsec-traefik-troubleshooter live-test --target-url https://your-service.example.com
 ```
 
 - **`CROWDSEC_MACHINE_CREDENTIALS_FILE`** — the **in-container** path to a
@@ -211,7 +211,7 @@ docker run --rm -e CROWDSEC_LAPI_URL=... \
   the env var alone does nothing, the path has to actually resolve inside
   the container's filesystem.
 - The **login/password**, not a ready-made token: run
-  `docker run --rm modem7/crowdsec-troubleshooter setup register_machine`
+  `docker run --rm modem7/crowdsec-traefik-troubleshooter setup register_machine`
   for the full walkthrough. In short: `docker exec crowdsec cscli machines
   add troubleshooter --auto` on your CrowdSec server prints a Login and
   Password — save those two as the JSON above. The tool logs in fresh
@@ -240,7 +240,7 @@ docker run --rm -e CROWDSEC_LAPI_URL=... \
   -v /path/to/docker-compose.yml:/mnt/compose/docker-compose.yml:ro \
   -v /path/to/crowdsec/config/acquis.yaml:/mnt/crowdsec/acquis.yaml:ro \
   -v /path/to/crowdsec/config/log:/mnt/crowdsec:ro \
-  modem7/crowdsec-troubleshooter --tier 3
+  modem7/crowdsec-traefik-troubleshooter --tier 3
 ```
 
 | Mount (container path) | Unlocks |
@@ -264,7 +264,7 @@ Rarely needed — mostly for forks, CI, or working around something specific.
 | Variable | Default | Purpose |
 |---|---|---|
 | `CROWDSEC_VERSION_HINT` | unset | Feeds `versioncheck/cve.sh`'s CVE check. **Caveat**: this is a hardcoded, unmaintained CVE list — a clean result here is not a real guarantee. Check CrowdSec's own security advisories directly for anything current. |
-| `IMAGE_FRESHNESS_REPO` | `modem7/crowdsec-troubleshooter` | Which GitHub repo the image-freshness check compares its build commit against — only relevant for a fork. |
+| `IMAGE_FRESHNESS_REPO` | `modem7/crowdsec-traefik-troubleshooter` | Which GitHub repo the image-freshness check compares its build commit against — only relevant for a fork. |
 | `GITHUB_API_BASE` | `https://api.github.com` | Test-only override for the image-freshness check's API endpoint. |
 | `IP_ECHO_URL` | `https://api.ipify.org` | Test-only override for `live-test`'s self-IP lookup. |
 | `TRAEFIK_ACCESS_LOG_PATH` | `/mnt/traefik/access.log` | Where `check-ip` reads the Traefik access log. |
@@ -282,7 +282,7 @@ see the README's Quick start for why). Full usage: `./wizard.sh --help`.
 | `--file <path>` | Credentials file to load/save (default `./.crowdsec-troubleshooter.env`) |
 | `--compose <path>` | A `docker-compose.yml` to auto-suggest values from (best-effort — see the README). If omitted, the wizard first tries to find it itself: it looks for a running container whose image is `crowdsecurity/crowdsec` and reads the `com.docker.compose.project.working_dir`/`.config_files` labels Compose stamps on it — no container name assumed. Falls back to checking `./docker-compose.yml`/`.yaml` in the current directory, then to just asking, exactly as if this detection didn't exist. |
 | `wellness` / `check-ip [--json] [--exit-code] <ip>...` / `live-test <target-url>` | Which action to run — omit to get an interactive menu |
-| `WIZARD_IMAGE` | Override the image to run (default `modem7/crowdsec-troubleshooter`) — useful for testing a locally-built image |
+| `WIZARD_IMAGE` | Override the image to run (default `modem7/crowdsec-traefik-troubleshooter`) — useful for testing a locally-built image |
 | `WIZARD_SKIP_PULL=1` | Skip the `docker pull` the wizard normally does before every run — needed when `WIZARD_IMAGE` points at a local-only tag that was never pushed to a registry |
 
 The wizard always pulls the image fresh before running (unless
