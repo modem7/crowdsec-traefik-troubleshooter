@@ -44,6 +44,10 @@ strength (API key type) and file-mount access — not capabilities.
 
 ## Corrections made mid-design (kept here so they don't get re-made)
 
+- **A labelled middleware's `provider` is just `docker`.** The plugin bouncer
+  check looked for "crowdsec" there, so it reported no bouncer for the usual
+  Docker-labels setup. The mock in its test had an invented provider string;
+  only a real Traefik (`tests/starter/run.sh`) showed it.
 - **`/health` exists.** An early draft proposed probing `/v1/watchers/login`
   with a bogus payload to infer LAPI liveness without a credential. LAPI has
   a real, purpose-built, unauthenticated `/health` endpoint — use that

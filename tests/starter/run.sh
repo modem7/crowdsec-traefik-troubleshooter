@@ -10,9 +10,19 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 dir=examples/starter
 
+# This test ends with `down -v`: never run it over an install that exists.
+existing="$(docker ps -aq --filter label=com.docker.compose.project=crowdsec-starter
+  docker volume ls -q --filter label=com.docker.compose.project=crowdsec-starter)"
+if [[ -n "$existing" ]]; then
+  echo "A crowdsec-starter stack or its volumes already exist here. This test would delete them."
+  exit 2
+fi
+
 files=(-f "$dir/compose.yml")
 https=false
 appsec=false
+# The troubleshooter needs Traefik's API.
+[[ -n "${TROUBLESHOOTER_IMAGE:-}" ]] && files+=(-f "$dir/compose.api.yml")
 while (($#)); do
   case "$1" in
     --https) https=true; files+=(-f "$dir/compose.https.yml") ;;
@@ -79,6 +89,7 @@ echo "ok - removing the ban lets it back in"
 
 if [[ "$appsec" == true ]]; then
   wait_status 403 /.env || fail "AppSec did not refuse a request for /.env"
+  [[ "$(status /)" == 200 ]] || fail "AppSec also refuses a normal request"
   echo "ok - AppSec refuses a probe"
 fi
 
@@ -100,7 +111,6 @@ if [[ -n "${TROUBLESHOOTER_IMAGE:-}" ]]; then
     -e TRAEFIK_API_URL=http://traefik:8080 "$TROUBLESHOOTER_IMAGE" --tier 1 2>&1)"
   echo "$out"
   if [[ "$out" != *"Traefik plugin bouncer detected"* ]]; then
-    docker run --rm --network crowdsec-starter-crowdsec curlimages/curl:8.17.0 -s http://traefik:8080/api/http/middlewares
     fail "the troubleshooter did not detect the bouncer"
   fi
   echo "ok - the troubleshooter detects the bouncer"
