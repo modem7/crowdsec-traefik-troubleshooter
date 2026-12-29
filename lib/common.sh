@@ -3,7 +3,7 @@
 # Copyright (c) 2026 Alex Lane (modem7)
 
 # Shared helpers sourced by troubleshoot.sh and every check script.
-# Keep this dependency-light: curl + jq only, matching the Dockerfile.
+# Keep this dependency-light: curl + jq (and openssl for `traefik`), matching the Dockerfile.
 
 set -uo pipefail
 
@@ -66,6 +66,11 @@ http_status() {
   code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout 5 --max-time 10 "${hdrs[@]}" "$url" 2>/dev/null)
   echo "${code:-000}"
 }
+
+# jq `clean`: printable, one line, and no bidi or zero-width trickery. For any
+# text another system chose, before it reaches a terminal.
+# shellcheck disable=SC2034  # used by the scripts that source this file
+JQ_PRINTABLE='def clean: tostring | gsub("[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]"; "");'
 
 require_jq() {
   command -v jq >/dev/null 2>&1 || { crit "jq not found in image — this is a packaging bug, not a config issue"; exit 1; }

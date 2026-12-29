@@ -57,10 +57,32 @@ tls_and_api() { # tls-port api-port rule
 }
 
 @test "refuses a password in TRAEFIK_API_URL and never prints it" {
-  TRAEFIK_API_URL=http://admin:S3cretPw@127.0.0.1:8080 run bash troubleshoot.sh traefik --json
-  [ "$status" -eq 2 ]
-  [[ "$output" == *"TRAEFIK_API_USER"* ]]
-  [[ "$output" != *"S3cretPw"* ]]
+  for url in http://admin:S3cretPw@127.0.0.1:8080 'http://admin:S3cret/Pw@127.0.0.1:8080'; do
+    TRAEFIK_API_URL="$url" run bash troubleshoot.sh traefik --json
+    [ "$status" -eq 2 ]
+    [[ "$output" == *"TRAEFIK_API_USER"* ]]
+    [[ "$output" != *"S3cret"* ]]
+  done
+}
+
+@test "signs in with basic auth, and strips control characters from names" {
+  start_mock_lapi 8245 "    def do_GET(self):
+        if self.headers.get('Authorization') != 'Basic YWRtaW46cCJ3XGQ=':
+            self.send_response(401); self.end_headers(); return
+        path = self.path.partition('?')[0]
+        body = b'[]'
+        if path == '/api/version':
+            body = b'{\"Version\": \"3.8.3\"}'
+        elif path == '/api/http/routers':
+            body = b'[{\"name\": \"a\\\\u001b[2Jb\", \"status\": \"disabled\", \"rule\": \"x\"}]'
+        self.send_response(200); self.end_headers()
+        self.wfile.write(body)"
+  TRAEFIK_API_URL=http://127.0.0.1:8245 TRAEFIK_API_USER=admin TRAEFIK_API_PASSWORD='p"w\d' \
+    run bash troubleshoot.sh traefik
+  echo "$output"
+  [ "$status" -eq 1 ]
+  [[ "$output" == *"router a[2Jb"* ]]
+  [[ "$output" != *$'\e[2J'* ]]
 }
 
 @test "needs TRAEFIK_API_URL, and nothing from CrowdSec" {

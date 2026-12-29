@@ -2,8 +2,8 @@
 
 Every `-e` var, `-v` mount, and CLI flag this tool actually reads, organized
 by the tier model from [README.md](./README.md#the-tier-model). Nothing
-here is required beyond `CROWDSEC_LAPI_URL` (`issues` and `blocklist-check` run
-without even that) — everything else unlocks a
+here is required beyond `CROWDSEC_LAPI_URL` (`issues`, `blocklist-check` and
+`traefik` run without even that) — everything else unlocks a
 specific check, and every credential/mount-gated check degrades gracefully
 (prints what it's missing and why, then exits 0) if its inputs aren't set.
 One deliberate exception: `check_hub_update_cron.sh` always prints its
@@ -20,13 +20,15 @@ reference for the manual `docker run` route, and for wizard.sh's own flags.
 
 | Variable / flag | Tier | Unlocks | Required alongside it |
 |---|---|---|---|
-| `CROWDSEC_LAPI_URL` | 0 | Everything except `issues` and a URL-only `blocklist-check` | — |
+| `CROWDSEC_LAPI_URL` | 0 | Everything except `issues`, `traefik` and a URL-only `blocklist-check` | — |
 | `CROWDSEC_METRICS_URL` | 0 | Accurate log-parsing-activity check when metrics isn't on the same port as LAPI | — |
 | `CROWDSEC_BLOCKLIST_ORIGINS` | 1 | Which ban origins `blocklist-check` compares with | `CROWDSEC_LAPI_URL` and `CROWDSEC_LAPI_KEY` |
 | `BLOCKLIST_MAX_BYTES` | — | Tuning only — largest list `blocklist-check` accepts (default 50 MiB) | — |
 | `METRICS_POLL_GAP` | 0 | Tuning only — seconds between the two metrics samples (default `10`) | — |
 | `TRAEFIK_BOUNCER_URL` | 0 (optional) | Bouncer-type fingerprinting — legacy ForwardAuth-style bouncer | — |
-| `TRAEFIK_API_URL` | 0 (optional) | Bouncer-type fingerprinting — modern Traefik plugin bouncer | Traefik must have `--api.dashboard=true` |
+| `TRAEFIK_API_URL` | 0 (optional) | Bouncer-type fingerprinting — modern Traefik plugin bouncer; the `traefik` diagnosis | Traefik's API enabled |
+| `TRAEFIK_API_USER` + `TRAEFIK_API_PASSWORD` | — | `traefik` only: an API behind basic auth | `TRAEFIK_API_URL` |
+| `TRAEFIK_ADDRESS` | — | `traefik` only: host to connect to for certificates and requests, if not the API's | `TRAEFIK_API_URL` |
 | `TRAEFIK_PROTECTED_URL` + `TRAEFIK_DIRECT_URL` | 0 (optional) | Auth-bypass comparison check | Both must be set together |
 | `-v .../crontab:/mnt/cron/crontab:ro` (or `cron.d`) | 0 (optional) | Confirms a cron job keeps `cscli hub` current — advisory prints either way | Read-only mount, see below |
 | `CROWDSEC_LAPI_KEY` | 1 | Ban-count stats (automatic) + `check-ip` — the block checker; the comparison in `blocklist-check` (with `CROWDSEC_LAPI_URL`) | A dedicated **read-only** bouncer key |
@@ -66,6 +68,24 @@ docker run --rm -e CROWDSEC_LAPI_URL=http://crowdsec:8080 -e CROWDSEC_LAPI_KEY=.
   that differs from CrowdSec is a warning (`0`), since the mirror only
   refreshes every so often.
 - Firewall-side state (what it has loaded, its block rules) is not checked.
+
+## `traefik` — why is Traefik not serving something?
+
+```bash
+docker run --rm --network your-traefik-network -e TRAEFIK_API_URL=http://traefik:8080 \
+  modem7/crowdsec-traefik-troubleshooter traefik [--json] [host...]
+```
+
+- **`TRAEFIK_API_URL`** *(required)*. A user or password inside the URL is
+  refused: use `TRAEFIK_API_USER` and `TRAEFIK_API_PASSWORD`.
+- **`TRAEFIK_ADDRESS`** *(optional)*: a host name or IP address, without a port.
+  Ports come from Traefik's entry points.
+- **Hosts** *(optional)*: limit the certificate checks to these, and request `/`
+  on each.
+- **Exit codes:** `0` nothing broken, `1` something is, `2` usage error or the
+  API could not be read.
+
+See the README's "Traefik diagnosis" section for what it checks.
 
 ## `issues` — offline known-issues reference
 

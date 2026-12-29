@@ -131,6 +131,13 @@ docker run --rm --network crowdsec-starter-crowdsec \
   modem7/crowdsec-traefik-troubleshooter --tier 1
 ```
 
+If a route or certificate is not working, this asks Traefik why:
+
+```bash
+docker run --rm --network crowdsec-starter-crowdsec -e TRAEFIK_API_URL=http://traefik:8080 \
+  modem7/crowdsec-traefik-troubleshooter traefik whoami.localhost
+```
+
 Then run `docker compose up -d --wait` to turn the API off again. If you added
 HTTPS or AppSec, put their `-f` files in the first command too.
 

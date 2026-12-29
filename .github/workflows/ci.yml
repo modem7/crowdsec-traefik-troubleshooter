@@ -220,7 +220,7 @@ jobs:
 
       # New now that a real published image exists: hadolint only lints the
       # Dockerfile's *practices*, it has never actually looked at what CVEs
-      # ship inside alpine:3.24 + bash/curl/jq. Scanning here, before either
+      # ship inside alpine:3.24 + bash/curl/jq/openssl. Scanning here, before either
       # registry publish can happen (publish-ghcr.yml is gated on this whole
       # workflow succeeding), means a genuinely bad image never gets shipped
       # rather than being caught after the fact.

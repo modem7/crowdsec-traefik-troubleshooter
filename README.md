@@ -188,17 +188,19 @@ docker run --rm --network your-traefik-network \
 ```
 
 It reports the errors Traefik has for routers, services and middleware, failed
-health checks, entry points no router uses, and the certificate Traefik really
-serves for each TLS host (default, wrong name, expired or expiring). For each
-host you name, it also makes one request to `/` and says what the status means.
+health checks, entry points no HTTP router uses, and the certificate Traefik really
+serves for each TLS host (default, wrong name, expired or expiring). Naming
+hosts limits the certificate checks to them, and requests `/` on each entry point
+that serves them, saying what the status means.
 
 | Setting | For |
 |---|---|
 | `TRAEFIK_API_USER`, `TRAEFIK_API_PASSWORD` | an API behind basic auth |
-| `TRAEFIK_ADDRESS` | where to connect, if not the API's host |
+| `TRAEFIK_ADDRESS` | host to connect to (no port), if not the API's |
 | `--json` | findings as JSON |
 
-Exit codes: `0` nothing broken, `1` something is, `2` the API could not be read.
+Exit codes: `0` nothing broken, `1` something is, `2` usage error, or
+the API could not be read.
 
 It does not check TCP or UDP routers, `HostRegexp` rules, whether a certificate
 chain is trusted (a Let's Encrypt staging certificate passes), or whether a
@@ -329,7 +331,8 @@ starting with `set -uo pipefail`; every `setup/add_*`/`register_*` has a
 matching `remove_*`/`unregister_*`), Hadolint against the Dockerfile,
 YAML/schema validation of the example compose files, a Gitleaks secret
 scan, a `bats` regression/behavior test suite, and finally a Docker build
-plus smoke test against a mock LAPI.
+plus smoke test against a mock LAPI. CI also runs the `traefik` diagnosis against
+a real Traefik, and the CrowdSec + Traefik starter.
 
 Two real bugs were caught during development by actually running the code
 against mock servers rather than just reading it — see `tests/lib_common.bats`

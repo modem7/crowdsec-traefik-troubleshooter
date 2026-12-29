@@ -27,8 +27,10 @@ for arg in "$@"; do
   esac
 done
 
-auth=()
-[[ -n "${TRAEFIK_API_USER:-}" ]] && auth=(-u "${TRAEFIK_API_USER}:${TRAEFIK_API_PASSWORD:-}")
+# Sent on stdin, so the password is not in the process list.
+auth=""
+[[ -z "${TRAEFIK_API_USER:-}" ]] ||
+  auth="Authorization: Basic $(printf '%s:%s' "$TRAEFIK_API_USER" "${TRAEFIK_API_PASSWORD:-}" | base64 | tr -d '\n')"
 
 work="$(mktemp -d)" || exit 2
 trap 'rm -rf "$work"' EXIT SIGTERM SIGINT
@@ -39,15 +41,19 @@ findings="$work/findings"
 crits=0
 
 report() { # level subject message
+  local subject message
   [[ "$1" == crit ]] && crits=$((crits + 1))
-  jq -cn --arg level "$1" --arg subject "$2" --arg message "$3" \
+  # Names, rules and errors come from whoever can label a container.
+  { IFS= read -r subject; IFS= read -r message; } < <(jq -rn --arg s "$2" --arg m "$3" \
+    "$JQ_PRINTABLE"' ($s | clean), ($m | clean)')
+  jq -cn --arg level "$1" --arg subject "$subject" --arg message "$message" \
     '{level: $level, subject: $subject, message: $message}' >>"$findings"
-  [[ "$json" == true ]] || "$1" "$2: $3"
+  [[ "$json" == true ]] || "$1" "$subject: $message"
 }
 
 api_get() { # path -> body in $work/body, headers in $work/headers, prints the status
   curl -s -o "$work/body" -D "$work/headers" -w '%{http_code}' \
-    --connect-timeout 5 --max-time 20 "${auth[@]}" "$api$1" 2>/dev/null
+    --connect-timeout 5 --max-time 20 -H @- "$api$1" 2>/dev/null <<<"$auth"
 }
 
 # Lists are paged. On the last page X-Next-Page goes back to 1.
@@ -75,9 +81,10 @@ if [[ -z "${TRAEFIK_API_URL:-}" ]]; then
 fi
 api="${TRAEFIK_API_URL%/}"
 # Refused, and never printed: it would show up in findings and process lists.
-authority="${api#*://}"
-[[ "${authority%%/*}" != *@* ]] ||
+# Any @ at all: a password with / or ? in it would pass a narrower check.
+[[ "$api" != *@* ]] ||
   stop "Take the user and password out of TRAEFIK_API_URL and set TRAEFIK_API_USER and TRAEFIK_API_PASSWORD."
+authority="${api#*://}"
 
 # Where to make TLS and HTTP connections: the API's host unless told otherwise.
 address="${TRAEFIK_ADDRESS:-}"

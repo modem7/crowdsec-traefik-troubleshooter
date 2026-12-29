@@ -12,7 +12,7 @@
 # Hard rule: this script must never fail or exit non-zero just because
 # something is missing. Missing == false, not an error. The only thing that
 # can make this fail is CROWDSEC_LAPI_URL being genuinely unset, since
-# nothing in this tool is meaningful without it.
+# the tier checks are meaningless without it.
 
 set -uo pipefail
 # shellcheck source=lib/common.sh
