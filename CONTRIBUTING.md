@@ -119,3 +119,66 @@ docker build -f tests/e2e/Dockerfile.traefik -t ts-tr . && docker run --rm ts-tr
   pipeline failure, which trips `set -e` immediately in any context where
   it's active (bats test bodies run under `-e`, even though this
   project's own scripts don't set it themselves).
+
+## What CI runs
+
+Every push and PR runs: `bash -n` syntax checks, ShellCheck, a set of
+convention checks specific to this repo (every script executable and
+starting with `set -uo pipefail`; every `setup/add_*`/`register_*` has a
+matching `remove_*`/`unregister_*`), Hadolint against the Dockerfile,
+YAML/schema validation of the example compose files, a Gitleaks secret
+scan, a `bats` regression/behavior test suite, and finally a Docker build
+plus smoke test against a mock LAPI. CI also runs the `traefik` diagnosis against
+a real Traefik, and the CrowdSec + Traefik starter.
+
+Two real bugs were caught during development by actually running the code
+against mock servers rather than just reading it — see `tests/lib_common.bats`
+and `tests/check_metrics_liveness.bats` for the regression tests that now
+cover both, and `DESIGN.md` for what they were. A third, more structural bug
+(fragile `$0`-based path resolution that only worked by coincidence when
+scripts were executed rather than sourced) was caught by the test suite
+itself failing when tests legitimately `source`d a script directly — fixed
+project-wide by switching to `${BASH_SOURCE[0]}`.
+
+Run locally the same way CI does:
+
+```bash
+shellcheck --severity=warning $(find . -name "*.sh")
+bats tests/*.bats
+docker build -t crowdsec-troubleshooter:local .
+```
+
+## Project status and open questions
+
+Past the early-scaffold stage: tiers 0–2 have real production mileage now,
+not just mock-server coverage — including bugs found and fixed against
+actual CrowdSec/Traefik deployments (a `/v1/decisions` POST that turned out
+not to exist, a `.env` quote-handling bug, a Traefik dashboard reachable
+only through SSO), each traced against the real API/tool source rather
+than guessed at, and each with a regression test locking in the fix. `bats
+tests/*.bats` covers the mock-server side; see `DESIGN.md`'s "Corrections
+made mid-design" section for what was found only by running things for
+real.
+
+One caveat that's still open rather than closed: `test_live_block.sh`'s
+cleanup trap (explicit `SIGTERM`/`SIGINT` handling, required since the
+script runs as PID 1) is verified sound by reasoning about Linux signal
+semantics, but hasn't been empirically fire-tested by actually killing a
+run mid-flight against a live decision. Worth doing before leaning on it
+under real failure conditions in production, not just trusting the trap
+logic on paper.
+
+Known open questions, not yet resolved:
+- Whether `cscli capi status`-equivalent data (`check_capi.sh`) is reachable
+  via LAPI's HTTP API at all, or is database-only like bouncer listing
+  turned out to be. Flagged as a placeholder in the script itself.
+- Version/CVE checking (`versioncheck/cve.sh`) has no reliable network-only
+  mechanism yet — currently accepts a manual hint rather than detecting
+  anything itself.
+
+`test_appsec_probe.sh`'s probe path was one of these until it wasn't: the
+token (`crowdsec-test-NtktlJHV4TfBSK3wvlhiOBnl`) is confirmed fixed and
+per-CrowdSec, not per-install generated, and the check now confirms the
+resulting alert over `GET /v1/alerts?scenario=...` (verified against
+CrowdSec's own LAPI route registration and DB filter code — see
+`DESIGN.md`) rather than shipping as an unverified stub.
