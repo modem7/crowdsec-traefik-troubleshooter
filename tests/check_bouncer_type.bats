@@ -136,3 +136,26 @@ setup() {
   stop_mock_lapi 8219
   [[ "$output" == *"Neither the legacy bouncer nor the modern plugin bouncer could be confirmed"* ]]
 }
+
+# Response copied from Traefik v3.8.3 with the plugin configured by Docker labels.
+@test "detects a plugin bouncer configured with Docker labels, where provider is only docker" {
+  start_mock_lapi 8217 "    def do_GET(self):
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b'[{\"plugin\":{\"bouncer\":{\"crowdseclapihost\":\"crowdsec:8080\",\"enabled\":\"true\"}},\"status\":\"enabled\",\"name\":\"crowdsec@docker\",\"provider\":\"docker\",\"type\":\"bouncer\"}]')"
+  export HAS_TRAEFIK_API=true
+  export TRAEFIK_API_URL="http://127.0.0.1:8217"
+  run bash "$CHECK"
+  stop_mock_lapi 8217
+  [[ "$output" == *"Modern Traefik plugin bouncer detected"* ]]
+}
+
+@test "does not take another Traefik plugin for the bouncer" {
+  start_mock_lapi 8218 "    def do_GET(self):
+        self.send_response(200); self.end_headers()
+        self.wfile.write(b'[{\"plugin\":{\"geoblock\":{\"enabled\":\"true\"}},\"name\":\"geo@docker\",\"provider\":\"docker\"}]')"
+  export HAS_TRAEFIK_API=true
+  export TRAEFIK_API_URL="http://127.0.0.1:8218"
+  run bash "$CHECK"
+  stop_mock_lapi 8218
+  [[ "$output" != *"Modern Traefik plugin bouncer detected"* ]]
+}
