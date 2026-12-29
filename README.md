@@ -196,15 +196,11 @@ launches the real `docker run` for you.
 No clone needed — run it straight from the repo:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/modem7/crowdsec-traefik-troubleshooter/master/wizard.sh | bash -s -- wellness
+bash <(curl -fsSL https://raw.githubusercontent.com/modem7/crowdsec-traefik-troubleshooter/master/wizard.sh) wellness
 ```
 
-`-s --` matters: without it, `bash` tries to open a file literally named
-`wellness` instead of passing it as an argument to the piped script. Every
-prompt reads from `/dev/tty` explicitly rather than the script's own
-stdin (which the pipe above is using to deliver the script itself) — this
-is what makes prompting actually work over a pipe instead of every answer
-silently coming back empty.
+Run it from `bash` or `zsh`: plain `sh` has no `<(...)`. Every prompt reads from
+`/dev/tty`, so prompting works however the script is delivered.
 
 Or clone the repo and run it locally, same commands either way:
 
