@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (c) 2026 Alex Lane (modem7)
 
-# wizard.sh — interactive host-side helper for crowdsec-troubleshooter.
+# wizard.sh — interactive host-side helper for crowdsec-traefik-troubleshooter.
 #
 # Linux only (uses `hostname -I` / `ip route` for LAN-IP detection). Runs
 # directly on the Docker host, NOT inside the troubleshooter's own --rm
@@ -522,7 +522,7 @@ fi
 }
 exec 3<&-
 
-echo "crowdsec-troubleshooter setup wizard"
+echo "crowdsec-traefik-troubleshooter setup wizard"
 echo "─────────────────────────────────────"
 
 if [[ -z "$ACTION" ]]; then

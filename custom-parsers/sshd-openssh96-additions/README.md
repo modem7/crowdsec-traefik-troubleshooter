@@ -85,7 +85,7 @@ cscli explain --log 'Sep  4 23:15:41 uptimekuma sshd[1714650]: error: maximum au
 
 ## Why no bats test in this repo
 
-`crowdsec-troubleshooter`'s bats suite (see its `CLAUDE.md`/`CONTRIBUTING.md`)
+`crowdsec-traefik-troubleshooter`'s bats suite (see its `CLAUDE.md`/`CONTRIBUTING.md`)
 tests this repo's own bash health-check scripts against a mocked LAPI HTTP
 server — it has no CrowdSec engine or `cscli` binary in CI to run a real
 `cscli explain` against. There's nothing to mock here (grok matching is
