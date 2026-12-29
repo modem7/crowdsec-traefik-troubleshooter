@@ -176,6 +176,34 @@ overwritten — every prompt shows its default and Enter keeps it. The saved
 file is `chmod 600`'d; treat it like any other credentials file and
 `.gitignore` it if this directory is a git repo.
 
+## Traefik diagnosis: `traefik`
+
+Why is Traefik not serving something? It needs only Traefik's API, nothing from
+CrowdSec, and changes nothing. Run it on a network that reaches Traefik:
+
+```bash
+docker run --rm --network your-traefik-network \
+  -e TRAEFIK_API_URL=http://traefik:8080 \
+  modem7/crowdsec-traefik-troubleshooter traefik app.example.com
+```
+
+It reports the errors Traefik has for routers, services and middleware, failed
+health checks, entry points no router uses, and the certificate Traefik really
+serves for each TLS host (default, wrong name, expired or expiring). For each
+host you name, it also makes one request to `/` and says what the status means.
+
+| Setting | For |
+|---|---|
+| `TRAEFIK_API_USER`, `TRAEFIK_API_PASSWORD` | an API behind basic auth |
+| `TRAEFIK_ADDRESS` | where to connect, if not the API's host |
+| `--json` | findings as JSON |
+
+Exit codes: `0` nothing broken, `1` something is, `2` the API could not be read.
+
+It does not check TCP or UDP routers, `HostRegexp` rules, whether a certificate
+chain is trusted (a Let's Encrypt staging certificate passes), or whether a
+service without a health check is up.
+
 ## The tier model
 
 ![Layer stack of the four credential tiers: tier 0 needs only CROWDSEC_LAPI_URL, tier 1 adds a bouncer key, tier 2 a machine credential, tier 3 read-only host mounts, with the checks each tier runs.](./docs/diagrams/credential-tiers.svg)

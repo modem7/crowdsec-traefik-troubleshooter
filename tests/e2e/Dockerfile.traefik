@@ -1,0 +1,12 @@
+# End-to-end harness: `troubleshoot.sh traefik` against a real Traefik with
+# broken routes. Build from the repo root:
+#   docker build -f tests/e2e/Dockerfile.traefik -t ts-e2e-traefik .
+#   docker run --rm ts-e2e-traefik
+FROM traefik:v3.8.3
+
+RUN apk add --no-cache bash curl jq openssl
+COPY lib/ /app/lib/
+COPY checks/ /app/checks/
+COPY capability_check.sh troubleshoot.sh /app/
+COPY tests/e2e/traefik.sh /e2e/traefik.sh
+ENTRYPOINT ["bash", "/e2e/traefik.sh"]

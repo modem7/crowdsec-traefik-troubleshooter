@@ -161,6 +161,15 @@ jobs:
           fi
           grep -q "FAIL: banned address still answers" <<<"$out" || { echo "$out"; exit 1; }
 
+  traefik-e2e:
+    name: Traefik diagnosis against a real Traefik
+    runs-on: ubuntu-latest
+    needs: [syntax-check, shellcheck]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: docker build -f tests/e2e/Dockerfile.traefik -t ts-e2e-traefik .
+      - run: docker run --rm ts-e2e-traefik
+
   secret-scan:
     name: Secret scan
     runs-on: ubuntu-latest
