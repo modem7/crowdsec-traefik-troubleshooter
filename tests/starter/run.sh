@@ -114,4 +114,10 @@ if [[ -n "${TROUBLESHOOTER_IMAGE:-}" ]]; then
     fail "the troubleshooter did not detect the bouncer"
   fi
   echo "ok - the troubleshooter detects the bouncer"
+  # Over HTTPS there is no real certificate here, which it rightly reports.
+  if [[ "$https" == false ]]; then
+    docker run --rm --network crowdsec-starter-crowdsec -e TRAEFIK_API_URL=http://traefik:8080 \
+      "$TROUBLESHOOTER_IMAGE" traefik whoami.localhost || fail "traefik diagnosis reports a fault on a working stack"
+    echo "ok - the troubleshooter finds no Traefik fault"
+  fi
 fi

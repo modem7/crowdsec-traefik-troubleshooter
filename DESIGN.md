@@ -42,6 +42,13 @@ touching the host's network stack directly, which this tool deliberately
 avoids (see above). The two axes that actually matter are credential
 strength (API key type) and file-mount access — not capabilities.
 
+## Traefik diagnosis reads Traefik, not the Docker config
+
+`troubleshoot.sh traefik` asks Traefik what it loaded and connects to it, so it
+needs no socket and no CrowdSec. A container Traefik ignored is therefore not
+visible: it shows only as "no working router" for its host. Certificates are
+read from a real TLS connection, since the API does not list what is served.
+
 ## Corrections made mid-design (kept here so they don't get re-made)
 
 - **A labelled middleware's `provider` is just `docker`.** The plugin bouncer

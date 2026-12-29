@@ -63,13 +63,15 @@ than once (see `DESIGN.md`); it's cheaper to check first.
 ## End-to-end tests
 
 `tests/e2e/` runs `check-ip` and `blocklist-check` against a real, throwaway CrowdSec
-(and Traefik or the blocklist mirror).
-Not part of CI; needs Docker and network. From the repo root:
+(and Traefik or the blocklist mirror),
+and `traefik` against a real Traefik. Only the Traefik one runs in CI. They need
+Docker and network. From the repo root:
 
 ```bash
 docker build -f tests/e2e/Dockerfile -t ts-e2e . && docker run --rm ts-e2e
 docker build -f tests/e2e/Dockerfile.challenge -t ts-ch . && docker run --rm ts-ch
 docker build -f tests/e2e/Dockerfile.blocklist -t ts-bl . && docker run --rm ts-bl
+docker build -f tests/e2e/Dockerfile.traefik -t ts-tr . && docker run --rm ts-tr
 ```
 
 ## Adding a new check

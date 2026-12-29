@@ -26,13 +26,14 @@ at tier 2; tier 3 runs only when asked with `--tier 3`.
 ![Flowchart of troubleshoot.sh: the issues shortcut prints the offline knowledge base; otherwise capability detection runs, then either one named action or the tier sweep, and each check either prints results or calls skip().](./diagrams/run-dispatch.svg)
 
 `troubleshoot.sh` handles `issues` first because it needs no network or
-credential. Apart from `blocklist-check` (below), everything else goes through capability detection, which exits 1
+credential. Apart from `blocklist-check` and `traefik` (below), everything else goes through capability detection, which exits 1
 only when `CROWDSEC_LAPI_URL` is unset. A named action (`check-ip`,
 `live-test`, `appsec-test`, `setup`) runs one script; otherwise the tier sweep
 runs. Each check prints a result or, without its credential, a `skip()` block.
 `blocklist-check`, not drawn, leaves before capability detection the way
 `issues` does (`troubleshoot.sh:29-33`): it needs only a list URL, plus the
-bouncer key to compare.
+bouncer key to compare. `traefik`, also not drawn, leaves the same way and needs
+only `TRAEFIK_API_URL` (`checks/traefik/diagnose.sh`).
 
 | Edge | Evidence |
 |---|---|
@@ -52,13 +53,14 @@ bouncer key to compare.
 
 The container is `docker run --rm`, unprivileged, with no `docker.sock`. It
 makes outbound HTTP requests and reads files mounted read-only. LAPI is the
-only required peer (`blocklist-check` needs only the list URL); the rest are optional and switched on by env vars or
+only required peer (`blocklist-check` needs only the list URL, and `traefik` only Traefik); the rest are optional and switched on by env vars or
 mounts.
 
 | Edge | Evidence |
 |---|---|
 | → CrowdSec LAPI (`/health`, `/v1/...`) | `check_lapi_alive.sh:13`, `check_ip.sh:133, 223, 233`, `test_live_block.sh:51-107` |
 | → Traefik API and legacy bouncer ping | `check_bouncer_type.sh:42`, `:49` |
+| → Traefik API, TLS and HTTP (`traefik`, not drawn) | `checks/traefik/diagnose.sh` |
 | → host files, read-only | `capability_check.sh:40-44`, `FLAGS.md:212-217`, `check_ip.sh:165` |
 | → blocklist URL (`blocklist-check`, not drawn) | `check_blocklist.sh` |
 | → target service | `test_live_block.sh:120`, `test_appsec_probe.sh:88` |

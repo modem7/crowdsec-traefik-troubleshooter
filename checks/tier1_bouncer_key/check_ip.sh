@@ -105,10 +105,10 @@ lapi_list() {
   jq -ce 'if . == null then [] elif type == "array" then . else empty end' <<<"$body" 2>/dev/null
 }
 
-# Shared jq: printable, one line, and no bidi or zero-width trickery. `path`
+# Shared jq, on top of `clean` from lib/common.sh. `path`
 # cuts at a query, fragment or path parameter (encoded or not), then masks the
 # segments that look like a token: JWTs, UUIDs, long hex, long mixed strings.
-JQ_CLEAN='def clean: tostring | gsub("[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]"; "");
+JQ_CLEAN="$JQ_PRINTABLE"'
 def secretish: (test("^[0-9a-fA-F-]{16,}$") and test("[0-9]"))
   or (test("^[0-9a-fA-F]{12,}$") and test("[0-9]") and test("[A-Fa-f]"))
   or (length >= 16 and test("[0-9]") and test("[A-Za-z]")

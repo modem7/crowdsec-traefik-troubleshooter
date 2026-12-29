@@ -28,6 +28,11 @@ if [[ "${1:-}" == "issues" ]]; then
   exit 0
 fi
 
+# Traefik diagnosis needs nothing from CrowdSec, so it skips capability_check.sh.
+if [[ "${1:-}" == traefik ]]; then
+  exec bash checks/traefik/diagnose.sh "${@:2}"
+fi
+
 # `blocklist-check` needs only a list URL, so it runs before the LAPI URL check
 # too. It uses a bouncer key when one is set.
 if [[ "${1:-}" == "blocklist-check" ]]; then
@@ -62,7 +67,7 @@ case "${1:-}" in
     ACTION="tier-run"
     ;;
   *)
-    echo "Usage: troubleshoot.sh [--tier N] | check-ip [--json] [--exit-code] <ip>... | blocklist-check <url> | live-test --target-url <url> | appsec-test --target-url <url> | setup <script-name> | issues [<id>|search <term>]"
+    echo "Usage: troubleshoot.sh [--tier N] | check-ip [--json] [--exit-code] <ip>... | blocklist-check <url> | traefik [--json] [host...] | live-test --target-url <url> | appsec-test --target-url <url> | setup <script-name> | issues [<id>|search <term>]"
     exit 2
     ;;
 esac
